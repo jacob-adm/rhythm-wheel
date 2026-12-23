@@ -41,18 +41,12 @@ It has no account and no tracking. The sounds are made in the browser and the fo
 
 ## Development
 
-The app is `site/index.html`, with no framework and no build step.
-
-```
-npm ci
-npx playwright install firefox webkit
-npm test
-```
-
-The tests need Google Chrome installed as well. They run in Chrome, Firefox and WebKit, and compare what is drawn, written and played with a table of patterns kept separately from the page. One touch test runs in Chrome only, because the others have no way to send real touch input.
+The app is `site/index.html`, with no framework and no build step. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the tests and how to correct or add a rhythm. [SECURITY.md](SECURITY.md) explains how to report a security problem.
 
 ## Credits
 
 The idea comes from John Varney's TED-Ed lesson [A different way to visualize rhythm](https://www.youtube.com/watch?v=2UphAzryVpY). This project is not affiliated with TED-Ed.
+
+## License
 
 Code is under the [Apache License 2.0](LICENSE). The Figtree and Shrikhand fonts are under the SIL Open Font License, with copies in `site/fonts`.
