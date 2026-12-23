@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./silent');
 const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..');
 test('SOURCES.md covers every rhythm on the page, each with a link',async({page})=>{
  await page.goto('file://'+path.join(root,'site','index.html'));

@@ -37,7 +37,7 @@ It has no account and no tracking. The sounds are made in the browser and the fo
 - The steps are simplified beginner versions, mostly the leader's side.
 - The sounds are synthesized and only suggest the real instruments.
 - The browser needs to support the CSS `light-dark()` function, which means Chrome 123, Firefox 120, Safari 17.5 or later.
-- It has not been tested on a physical phone.
+- It has been tried by hand on one phone. The automated tests use phone-sized windows, not real phones.
 
 ## Development
 
