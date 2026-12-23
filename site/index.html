@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rhythm Wheel</title>
+<meta name="description" content="See a rhythm as a circle. Turn the rings until eleven dance rhythms fall into place, hear them, and see the steps.">
+<meta name="theme-color" content="#ffc633" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1538" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin.woff2) format('woff2')}
+@font-face{font-family:Shrikhand;font-display:swap;src:url(fonts/shrikhand-latin.woff2) format('woff2')}
+/* VOICE everyday, playful
+   IDEA a painted drum head whose rings turn like a combination lock
+   PICTURE the wheel itself, with a hand sweeping round it
+   COLOUR marigold ground, night-violet ink, red, blue and white rings
+   TYPE Shrikhand + Figtree
+   LAYOUT wheel left, ring controls right, dance floor beneath; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffc633,#1c1538);--ink:light-dark(#21173f,#fff3d6);--panel:light-dark(#fff3d1,#2b2152);--line:light-dark(#21173f33,#fff3d633);--drum:#21173f;--red:#e8402f;--blue:#2f78e0;--white:#fff6e0;--teal:#19a58a;--on:light-dark(#0b6b57,#5fe0c2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:auto;padding:22px max(3vw,16px) 48px}
+h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:38px}h2{font-size:28px}h3{font-size:16px;margin:0}p{margin:6px 0}
+button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;background:var(--panel);border:2px solid var(--ink);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 12%)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true],.main{background:var(--ink);color:var(--bg)}
+.main:hover{background:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#pick{margin:10px 0 14px}.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}.grp b{width:7.2em}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+#wheel{touch-action:none;display:block;width:100%;max-width:min(600px,max(340px,100vh - 350px));margin:auto;user-select:none;-webkit-user-select:none}
+.ring{cursor:grab}.ring.drag{cursor:grabbing}
+.turn{transition:transform .25s;transform-origin:300px 300px}.drag .turn{transition:none}
+#status{font-weight:800;font-size:18px;min-height:3em;margin:0 0 10px}#go{margin:0 0 10px}
+.part{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-top:2px solid var(--line)}
+.part p{grid-column:1/-1;margin:2px 0;font-size:15px}
+.part .row{flex-wrap:nowrap;gap:6px}.part button{padding:0 12px;min-width:44px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;border:2px solid var(--ink);vertical-align:-2px}
+.ok{color:var(--on);font-weight:800}
+label{font-weight:600;display:flex;align-items:center;gap:10px}input{accent-color:var(--red);width:150px;height:44px}
+.low{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:30px;background:var(--panel);border-radius:24px;padding:clamp(18px,3vw,32px)}
+#floor{display:block;width:100%;background:#a8562b;border-radius:14px;margin-top:12px}
+#floor .foot{transition:transform .12s}
+ol{list-style:none;padding:0;margin:0}.low{grid-template-rows:auto 1fr}.feet{grid-column:2;grid-row:1/3}
+ol button{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;width:100%;text-align:left;border:0;border-radius:10px;background:none;align-items:center;padding:6px 10px;font-weight:400}
+ol b{white-space:nowrap}ol button.now{background:var(--ink);color:var(--bg)}
+.small{font-size:14px}[hidden]{display:none!important}#level{margin-top:10px}#parts{margin-top:14px}.head{justify-content:space-between}#intro{margin:8px 0}.key{margin:0;font-size:15px}.side{grid-column:2;grid-row:1/3}.top{grid-template-rows:auto 1fr;row-gap:10px}#target{min-width:10.2em}#play{min-width:7.2em}.opts{margin:6px 0}.part small{font-size:14px;display:block}.notch{display:none}.blind .turn:not(.seen) .dots{opacity:0}.blind .turn:not(.seen) .notch{display:block}
+@media(max-width:680px){.side{grid-column:auto;grid-row:auto}.top{grid-template-rows:none}#wheel{max-width:min(100%,400px)}.low{grid-template-rows:none}.feet{grid-column:auto;grid-row:auto}.top,.low{grid-template-columns:minmax(0,1fr);gap:16px}h1{font-size:32px}.grp{flex-wrap:nowrap;overflow-x:auto;padding:4px}.grp b,.grp button{flex:none}.grp b{width:auto}}
+@media(max-width:680px) and (min-height:740px){.top>div:first-child{position:sticky;top:0;z-index:1;background:var(--bg)}}
+@media(prefers-reduced-motion:reduce){.turn,#floor .foot{transition:none}}
+</style></head><body><main>
+<div class="row head"><h1>Rhythm Wheel</h1><div class="row" role="group" aria-label="Choose how to play"><button id="mode-learn">Learn</button><button id="mode-ear">By ear</button></div></div>
+<p id="intro">Every dance is a few simple parts that fit together. Each ring is one part, and each dot is a sound or a step. <b>Drag the rings round until they all go green.</b></p>
+<div class="row" id="pick" role="group" aria-label="Choose a rhythm"></div>
+<div class="top">
+ <div><svg id="wheel" viewBox="0 0 600 600" role="img" aria-label="Rhythm wheel. Use the turn buttons to rotate each ring."></svg></div>
+ <p class="key" id="key"></p>
+ <div class="side">
+  <div id="status" aria-live="polite"></div><button id="go" hidden>See the dance steps</button>
+  <div class="row"><button class="main ear" id="target">Hear the target</button><button class="main" id="play">Play</button><button class="ear" id="check">Check</button><button id="mix">Scramble</button><button id="solve">Show me</button></div>
+  <div class="row ear" id="level" role="group" aria-label="How many rings are moved"><button id="lv-one">Easy: one ring is off</button><button id="lv-all">Hard: all rings are off</button><button id="lv-blind">Blind: no dots</button></div>
+  <div id="parts"></div>
+  <div class="row opts"><button id="hints" aria-pressed="true">Hints</button><button id="tick" aria-pressed="false">Beat click</button></div>
+  <label for="bpm">Speed <input id="bpm" type="range" min="50" max="220"><span id="bpmv"></span></label>
+ </div>
+</div>
+<section class="low" id="low">
+ <div><h2 id="name"></h2><div id="about"></div></div>
+ <div class="feet">
+<h2>The feet</h2><p class="small" id="dnote"></p>
+  <svg id="floor" viewBox="-6 -3.6 12 7.2" role="img" aria-label="Footprints for the current step"></svg></div>
+ <div><p class="small">Tap a step to see it.</p><ol id="steps"></ol></div>
+</section>
+</main>
+<script>
+{
+// hits: [step, accent]. feet: [step, foot, x, y, words, accent, other foot's position, other foot in the air]; foot B is both
+const R=[
+{id:'Samba',n:16,sub:4,bar:2,bpm:96,from:'Brazil',meter:'2/4, shown as two bars',
+ about:['The surdo, the big bass drum, puts its weight on beat 2, not beat 1. That is the pull you feel in samba.','The tamborim plays seven hits over sixteen steps, as evenly as seven can fit. It keeps slipping off the beat and coming back.'],
+ parts:[{name:'Surdo',is:'the big bass drum',v:'low',hits:[[4,1],[12,1]],clue:'Put the drum on the 2s. It is never on 1.'},
+ {name:'Tamborim',is:'a small, high hand drum',v:'high',hits:[[0],[2],[5],[7],[9],[12],[14]],clue:'Find the four dots with even gaps. Put the first on the left-hand 2, so they run up and over the top 1.'}],
+ note:'Samba no pé, simplified to the “1 a 2” count. The real steps are tiny, only a few inches, and some teachers do them almost in place or slightly back. Bend one knee at a time. Dancers smooth it out at speed.',
+ feet:[[0,'L',-1.6,0,'Left foot to the side',1],[3,'R',.1,.7,'Right foot comes in, slightly in front, quick'],[4,'L',-1.6,0,'Left foot takes the weight again'],[8,'R',1.6,0,'Right foot to the side',1],[11,'L',-.1,.7,'Left foot comes in, slightly in front, quick'],[12,'R',1.6,0,'Right foot takes the weight again']],fclue:'Put the big dots on 1. The small dot just before 2 is the quick step. Either foot can start.'},
+{id:'Salsa',n:16,sub:2,bar:8,bpm:180,from:'New York, from Cuban son and mambo',meter:'4/4, danced in eights',
+ about:['The clave is the key: five strokes, two on one side and three on the other. The other parts are arranged around it.','Turn the clave half way round and 2-3 becomes 3-2. Both are real, so the wheel accepts both.'],
+ parts:[{name:'Clave',is:'two wooden sticks',v:'click',hits:[[2],[4],[8],[11],[14]],also:[8],names:{0:'This is 2-3 son clave.',8:'This is 3-2 son clave.'},clue:'Put the two closest dots on 2 and 3. Half way round from there works too.'},
+ {name:'Conga',is:'a tall hand drum',v:'mid',hits:[[2],[6,1],[7,1],[10],[14,1],[15,1]],clue:'Put the big pairs at 4 and 8: one dot on the number, one just after it.'}],
+ note:'The basic step “on 1”, leader’s side. Followers start half way through, with the right foot back.',
+ feet:[[0,'L',-1,1.8,'Left foot forward',1],[2,'R',1,0,'Right foot in place'],[4,'L',-1,0,'Left foot to centre, then hold 4'],[8,'R',1,-1.8,'Right foot back',1],[10,'L',-1,0,'Left foot in place'],[12,'R',1,0,'Right foot to centre, then hold 8']],fclue:'Put the big dots on 1 and 5. There is no step on 4 or 8. Either foot can start.'},
+{id:'Cha-cha',n:16,sub:2,bar:4,bpm:118,from:'Cuba, early 1950s',meter:'4/4, shown as two bars',
+ about:['The name is the sound of the feet: three quick steps, “cha-cha-chá”, on 4 & 1.','Compare it with salsa. Here the forward step comes on 2, so the whole dance sits one beat later.'],
+ parts:[{name:'Güiro',is:'a scraped gourd',v:'scrape',hits:[[0,1],[2],[3],[4,1],[6],[7],[8,1],[10],[11],[12,1],[14],[15]],clue:'Put the big dots on 1 and 3.'},
+ {name:'Conga',is:'a tall hand drum',v:'mid',hits:[[2],[6,1],[7,1],[10],[14,1],[15,1]],clue:'Put the big pairs at 4: one dot on the number, one just after it.'}],
+ note:'The basic step, leader’s side. Followers start with the right foot back.',
+ feet:[[2,'L',-1,1.6,'Left foot forward',1],[4,'R',1,0,'Right foot in place'],[6,'L',-2,0,'Left to the side: cha'],[7,'R',-.4,0,'Right closes: cha'],[8,'L',-2.6,0,'Left to the side: chá'],[10,'R',-.4,-1.6,'Right foot back',1],[12,'L',-2.6,0,'Left foot in place'],[14,'R',.6,0,'Right to the side: cha'],[15,'L',-1,0,'Left closes: cha'],[0,'R',1,0,'Right to the side: chá']],fclue:'Put the big dots on 2. The dance does not start on 1. Either foot can start.'},
+{id:'Cumbia',n:16,sub:4,bar:4,bpm:92,from:'Colombia’s Caribbean coast',meter:'2/4 or 4/4, shown as four beats',
+ about:['The llamador, the “caller” drum, plays only between the beats. Your foot goes down and the drum answers.','The scraper, the guacharaca, fills in with one long and two short on every beat.'],
+ parts:[{name:'Llamador',is:'the “caller” hand drum',v:'mid',hits:[[2],[6],[10],[14]],clue:'Keep these dots off the numbers. Put them on the “&” marks.'},
+ {name:'Guacharaca',is:'a scraped cane',v:'scrape',hits:[[0,1],[2],[3],[4,1],[6],[7],[8,1],[10],[11],[12,1],[14],[15]],clue:'Put the big dots on 1, 2, 3 and 4.'}],
+ note:'A common social back step. Each time round, the feet swap sides.',mirror:1,
+ feet:[[0,'R',1,-1.6,'Right foot steps back',1],[4,'L',-1,0,'Left foot in place'],[8,'R',1,0,'Right foot to centre, then pause on 4']],fclue:'Put the big dot on 1. Steps follow on 2 and 3, then a pause on 4.'},
+{id:'Milonga',say:'a milonga',n:8,sub:4,bar:2,bpm:92,from:'Argentina and Uruguay',meter:'2/4',
+ about:['The bass plays the habanera rhythm, which also runs through early tango.','Four hits: 1, then one just before 2, then 2, then the “&” after it. The early one gives it the push.'],
+ parts:[{name:'Habanera bass',is:'the low notes',v:'low',hits:[[0,1],[3],[4],[6]],clue:'Put the big dot on 1. There is a dot on 2 and one just before it.'}],
+ note:'Milonga lisa, the plain walk: one step on each beat. Leader’s side; followers mirror it, walking back.',
+ feet:[[0,'L',-1,1.2,'Left foot walks forward',0,[1,-1.2]],[4,'R',1,1.2,'Right foot walks forward',0,[-1,-1.2]]],fclue:'Put a dot on each number. Either foot can start.'},
+{id:'Waltz',say:'a waltz',eu:1,n:12,sub:2,bar:3,bpm:90,from:'The German-speaking parts of Europe, 18th century',meter:'3/4, shown as two bars',
+ about:['One low note, two light ones: oom-pah-pah. The low note tells everyone where 1 is.','Feet move on every beat, so only the big step tells you whether you are in place.'],
+ parts:[{name:'Bass note',is:'the “oom”',v:'low',hits:[[0,1],[6,1]],clue:'Put the big dots on 1. The low note is always 1.'},{name:'Chords',is:'the “pah-pah”',v:'high',hits:[[2],[4],[8],[10]],clue:'Put the pairs of dots on 2 and 3.'}],
+ note:'The box step, leader’s side. Followers start half way through, with the right foot back.',
+ feet:[[0,'L',-1,2,'Left foot forward',1],[2,'R',3,2,'Right foot to the side'],[4,'L',1,2,'Left foot closes'],[6,'R',3,0,'Right foot back',1],[8,'L',-1,0,'Left foot to the side'],[10,'R',1,0,'Right foot closes']],fclue:'Put the big dots on 1. Either foot can start.'},
+{id:'Swing',n:18,sub:3,bar:6,bpm:140,from:'United States',meter:'4/4, but this step takes six beats',
+ about:['Each beat splits in three and the middle one is left out. That gap is the swing.','The music counts in four and this step counts in six, so the dance keeps starting at a different place in the bar. This wheel shows the six.'],
+ parts:[{name:'Ride cymbal',is:'the steady, ringing cymbal',v:'click',hits:[[0],[3,1],[5],[6],[9,1],[11],[12],[15,1],[17]],clue:'Put the big dots on 2, 4 and 6.'},{name:'Hi-hat',is:'two cymbals that snap shut',v:'scrape',hits:[[3],[9],[15]],clue:'Put the dots on 2, 4 and 6.'}],
+ note:'Six-count East Coast basic, leader’s side. Followers mirror it, starting on the right foot. Some teachers start with the rock step instead; the order of steps is the same.',
+ feet:[[0,'L',-2.2,0,'Left to the side: tri-',1],[2,'R',-.4,0,'Right closes: -ple'],[3,'L',-2.6,0,'Left to the side: step'],[6,'R',.6,0,'Right to the side: tri-'],[8,'L',-1,0,'Left closes: -ple'],[9,'R',1,0,'Right to the side: step'],[12,'L',-1,-1.6,'Left foot rocks back'],[15,'R',1,0,'Right foot in place']],fclue:'Put the big dot on 1.'},
+{id:'Gavotte',say:'a gavotte',eu:1,n:16,sub:2,bar:4,bpm:120,from:'France, a country dance that moved to the royal court',meter:'2/2 or 4/4, shown as two bars',
+ about:['The court gavotte starts in the middle of the bar. Its phrase begins on 3 and leans into the next 1.','So the bass and the dancers disagree about where the beginning is. Put the bass on 1, then turn the other two rings to 3.'],
+ parts:[{name:'Tune',is:'the melody',v:'flute',hits:[[4],[6],[8,1],[12],[14],[0,1]],clue:'Put the big dots on 1. The two small dots before each are 3 and 4.'},{name:'Bass',is:'the low notes',v:'low',hits:[[0,1],[4],[8,1],[12]],clue:'Put the big dots on 1.'}],
+ note:'Simplified. These are the side steps of the older gavotte, without its small hops, set to start on 3 like the later court music. The court’s own steps were more elaborate.',
+ feet:[[4,'L',-2.2,0,'Left to the side',1],[6,'R',-.4,0,'Right comes closer'],[8,'L',-3.4,0,'Left to the side'],[10,'R',-1.6,0,'Right joins, feet together'],[12,'R',-.4,0,'Right to the side',1],[14,'L',-2.2,0,'Left comes closer'],[0,'R',1,0,'Right to the side'],[2,'L',-1,0,'Left joins, feet together']],fclue:'Put the big dots on 3. This dance does not start on 1. Either foot can start.'},
+{id:'Farandole',say:'a farandole',eu:1,n:12,sub:3,bar:2,bpm:116,from:'Provence, with this step from the County of Nice, beside Monaco',meter:'6/8, shown as two bars',
+ about:['Everyone joins hands in a long chain and follows the leader through the streets.','A small flute, the galoubet, and a drum, the tambourin, play for it. The tune here is a simple example, not a traditional melody.'],
+ parts:[{name:'Galoubet',is:'a small flute',v:'flute',hits:[[0,1],[1],[2],[3],[6,1],[7],[8],[9]],clue:'Put the big dots on 1. Three small dots follow each one.'},{name:'Tambourin',is:'a deep drum',v:'low',hits:[[0,1],[3],[6,1],[9]],clue:'Put the big dots on 1.'}],
+ note:'From a 1932 description of dancers near Nice: one foot on the strong beat, both feet on the weak beat. A faded foot is in the air.',
+ feet:[[0,'L',-1,0,'Skip onto the left foot, right foot up',1,,1],[3,'B',0,0,'Land on both feet'],[6,'R',1,0,'Skip onto the right foot, left foot up',1,,1],[9,'B',0,0,'Land on both feet']],fclue:'Put the big dots on 1. Land on one foot on 1 and both feet on 2.'},
+{id:'Tarantella',say:'a tarantella',eu:1,n:12,sub:3,bar:2,bpm:138,from:'Southern Italy',meter:'6/8, shown as two bars',
+ about:['Two big beats in a bar, each split into three. The tambourine shakes all the way through.','Then it is struck, sharply, on the last big beat of the pattern.'],
+ parts:[{name:'Tambourine shake',is:'the jingles',v:'scrape',hits:Array.from({length:12},(_,i)=>i%3?[i]:[i,1]),clue:'Put the big dots on 1 and 2.'},{name:'Tambourine strike',is:'one sharp hit',v:'mid',hits:[[9,1]],clue:'Put the only dot on the left-hand 2.'}],
+ note:'The pas de basque step used in a Neapolitan tarantella: once to the right, once to the left. Steps vary a lot by region.',
+ feet:[[0,'R',1.5,0,'Right foot leaps to the side',1],[2,'L',.4,1,'Left foot steps in front, quick'],[3,'R',1.5,0,'Right foot in place'],[6,'L',-1.5,0,'Left foot leaps to the side',1],[8,'R',-.4,1,'Right foot steps in front, quick'],[9,'L',-1.5,0,'Left foot in place']],fclue:'Put the big dots on 1. The quick step comes just before 2. Either foot can start.'},
+{id:'Jig',say:'a jig',eu:1,n:12,sub:3,bar:2,bpm:112,from:'England, Scotland and Ireland',meter:'6/8, shown as two bars',
+ about:['This is the single jig: long, short, long, short. A double jig fills in all three notes of every beat.','It has the same count as the tarantella. What changes is which notes are played and where the feet leave the floor.'],
+ parts:[{name:'Tune',is:'the melody',v:'flute',hits:[[0],[2],[3],[5],[6],[8],[9],[11]],clue:'Put a dot on every number and one on the mark just before it.'},{name:'Drum',is:'the steady pulse',v:'low',hits:[[0,1],[3],[6,1],[9]],clue:'Put the big dots on 1.'}],
+ note:'The skip-change step from English and Scottish country dancing, travelling forward. Many English dancers simply walk. A faded foot is in the air.',
+ feet:[[11,'L',-1,0,'Small hop on the left foot',0,[1,.9],1],[0,'R',1,1.3,'Right foot forward',1,[-1,-.6]],[2,'L',-.7,.1,'Left foot closes behind'],[3,'R',1,1.9,'Right foot forward again'],[5,'R',1,0,'Small hop on the right foot',0,[-1,.9],1],[6,'L',-1,1.3,'Left foot forward',1,[1,-.6]],[8,'R',.7,.1,'Right foot closes behind'],[9,'L',-1,1.9,'Left foot forward again']],fclue:'Put the big dots on 1. The little hop comes just before. Either foot can start.'}];
+const $=i=>document.getElementById(i),mod=(a,n)=>((a%n)+n)%n,COL=['var(--red)','var(--blue)','var(--teal)'],SYL={4:['','e','&','a'],3:['','+','a'],2:['','&']};
+let r,P=[],turns=0,ctx=null,timer=0,next=0,nextT=0,queue=[],shown=null,drag=null,cyc=0,sel=0,noise,ear=false,src='mine',level='one',checks=0,open=false,click=false,hints=true,helped=false,last='mine';
+const beat=s=>Math.floor(s/r.sub)%r.bar+1,word=s=>beat(s)+SYL[r.sub][s%r.sub];
+const key=(p,t)=>p.hits.map(h=>mod(h[0]+t,r.n)+(h[1]?'!':'')).sort().join();
+const fits=p=>{const t=mod(Math.round(p.rot),r.n);return (p.also||[]).includes(t)||key(p,t)===key(p,0)};
+const same=p=>key(p,mod(Math.round(p.rot),r.n))===key(p,p.goal),right=p=>ear?same(p):fits(p),rotOf=p=>src==='target'?p.goal:Math.round(p.rot);
+const pt=(a,d)=>[300+d*Math.sin(a),300-d*Math.cos(a)];
+const where=p=>{const len=r.sub*r.bar,g=[];p.hits.map(h=>mod(h[0]+Math.round(p.rot),r.n)).sort((a,b)=>a-b).forEach(s=>(g[Math.floor(s/len)]??=[]).push(word(s)));
+ const bars=r.n/len;return bars>1?Array.from({length:bars},(_,i)=>`bar ${i+1}: ${g[i]?g[i].join(', '):'silent'}`).join('; '):g[0].join(', ')};
+const rad=i=>232-i*(P.length>2?50:60);
+function load(x){r=x;stopAudio();
+ P=[{name:'Feet',is:'L is left, R is right',v:'step',hits:r.feet.map(f=>[f[0],f[5]]),clue:r.fclue,feet:1},...r.parts].map((p,i)=>({...p,rot:0,goal:0,mute:false,c:i?COL[(i-1)%3]:'var(--white)'}));
+ $('bpm').value=r.bpm;$('bpmv').textContent=r.bpm+' beats a minute';
+ R.forEach(q=>$('r-'+q.id).setAttribute('aria-pressed',q===r));
+ $('name').textContent=r.id;$('about').innerHTML=`<p><b>From</b> ${r.from}<br><b>Time</b> ${r.meter}</p>`+r.about.map(t=>`<p>${t}</p>`).join('');$('key').innerHTML='<b>How to read it:</b> start at the top and go clockwise. Big numbers are the beats you would tap your foot to. '+({4:'The small marks split each beat into four, said “one-e-and-a”.',3:'The small marks split each beat into three.',2:'“&” is half way to the next beat, said “one-and-two-and”.'})[r.sub]+(r.n>r.sub*r.bar?` The count goes round twice: bar 1 is the right half, bar 2 the left half.`:'')+' A bigger dot is louder.';
+ $('dnote').textContent=r.note;sel=0;cyc=0;drawWheel();scramble()}
+function drawWheel(){const w=2*Math.PI/r.n;let h='<circle cx="300" cy="300" r="262" fill="var(--drum)"/>';
+ for(let s=0;s<r.n;s++){const on=s%r.sub===0,[x,y]=pt(s*w,281),[a,b]=pt(s*w,82),[c,d]=pt(s*w,258);
+  h+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#fff6e0" stroke-opacity="${on?.45:.14}" stroke-width="${on?3:1.5}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="${on?26:20}" font-weight="${on?800:400}" fill="var(--ink)">${on?beat(s):SYL[r.sub][s%r.sub]}</text>`}
+ P.forEach((p,i)=>{const d=rad(i);h+=`<g class="ring" data-i="${i}"><circle id="t${i}" cx="300" cy="300" r="${d}" fill="none" stroke="#fff6e0" stroke-opacity=".13" stroke-width="42"/><g class="turn" id="g${i}"><g class="dots">`+
+  p.hits.map((q,j)=>{const[x,y]=pt(q[0]*w,d),f=p.feet&&r.feet[j][1];return `<circle cx="${x}" cy="${y}" r="${q[1]?18:13}" fill="${p.c}" stroke="#21173f" stroke-width="2"/>`+(f?`<text x="${x}" y="${y+5.5}" text-anchor="middle" font-size="15" font-weight="800" fill="#21173f" data-c="${x} ${y}">${f}</text>`:'')}).join('')+`</g><line class="notch" id="n${i}" x1="300" x2="300" y1="${300-d-19}" y2="${300-d+19}" stroke="${p.c}" stroke-width="9" stroke-linecap="round"/></g></g>`});
+ h+='<g id="hand" pointer-events="none" opacity=".5"><line x1="300" y1="234" x2="300" y2="44" stroke="#ffc633" stroke-width="5" stroke-linecap="round"/></g><g id="hub" style="cursor:pointer"><circle cx="300" cy="300" r="60" fill="#ffc633"/><path id="hubi" fill="#21173f"/></g>';
+ $('wheel').innerHTML=h;$('hub').onclick=()=>timer?stopAudio():toggle(last);icon();
+ $('parts').innerHTML=P.map((p,i)=>`<div class="part"><div><h3><span class="sw" style="background:${p.c}"></span>${p.name} <span class="ok" id="k${i}"></span></h3><small>${p.is}${p.feet&&r.feet.some(f=>f[1]==='B')?', B is both':''}</small></div><div class="row"><button id="b${i}" aria-label="Turn ${p.name} back one step">◀︎</button><button id="f${i}" aria-label="Turn ${p.name} forward one step">▶︎</button><button id="m${i}" aria-pressed="false" aria-label="Mute ${p.name}">Mute</button></div><p id="w${i}"></p></div>`).join('');
+ P.forEach((p,i)=>{$('b'+i).onclick=()=>turn(p,-1);$('f'+i).onclick=()=>turn(p,1);$('m'+i).onclick=e=>{p.mute=!p.mute;e.currentTarget.setAttribute('aria-pressed',p.mute)}})}
+function turn(p,d){p.rot+=d;p.seen=false;turns++;update()}
+function scramble(){turns=0;checks=0;open=false;helped=false;const only=ear&&level==='one'?Math.floor(Math.random()*P.length):-1;
+ P.forEach((p,i)=>{let k=0;p.seen=false;p.goal=ear&&p.also&&Math.random()<.5?p.also[0]:0;p.rot=p.goal;if(only<0||only===i)do p.rot=1+Math.floor(Math.random()*(r.n-1));while(right(p)&&k++<99);$('n'+i).setAttribute('transform',`rotate(${Math.floor(Math.random()*r.n)*360/r.n} 300 300)`)});if(timer&&src==='target')stopAudio();update()}
+function setMode(e){stopAudio();ear=e;src='mine';last=e?'target':'mine';click=e;$('hints').hidden=e;$('intro').hidden=e;$('mode-learn').setAttribute('aria-pressed',!e);$('mode-ear').setAttribute('aria-pressed',e);document.querySelectorAll('.ear').forEach(x=>x.hidden=!e);$('tick').setAttribute('aria-pressed',click);levels();scramble();icon()}
+function levels(){['one','all','blind'].forEach(l=>$('lv-'+l).setAttribute('aria-pressed',level===l))}
+function check(){checks++;P.forEach(p=>p.seen=right(p));open=P.every(right);update()}
+function update(){let all=true;P.forEach((p,i)=>{const ok=ear?open||!!p.seen:fits(p),t=mod(Math.round(p.rot),r.n);all&&=ok;$('g'+i).style.transform=`rotate(${p.rot*360/r.n}deg)`;
+  $('g'+i).querySelectorAll('text').forEach(e=>e.setAttribute('transform',`rotate(${-p.rot*360/r.n} ${e.dataset.c})`));$('t'+i).setAttribute('stroke',ok?'#19a58a':'#fff6e0');$('t'+i).setAttribute('stroke-opacity',ok?.6:.13);$('k'+i).textContent=ok?'in place':'';
+  const off=p.hits.filter(h=>mod(h[0]+t,r.n)%r.sub).length;
+  const at=`${p.feet?'Steps':'Hits'} on ${where(p)}. ${off?off+' of '+p.hits.length+' off the beat.':'All on the beat.'} `;$('g'+i).classList.toggle('seen',ok);
+  $('w'+i).textContent=ok?(hints?(off?`${off} of ${p.hits.length} ${p.feet?'steps':'hits'} fall between the beats. `:'Right on the beat. '):at)+(p.names?.[t]||''):ear?'':hints?p.clue:at});
+ const left=P.filter(p=>!fits(p)).length,got=P.filter(p=>p.seen).length,done=ear?open:all,name=`That’s ${r.say||r.id.toLowerCase()}. `,fact=r.about[0].split('. ')[0].replace(/\.$/,'')+'.';
+ const flip=ear&&checks&&P.find(p=>!p.seen&&p.also&&fits(p));
+ $('low').hidden=ear&&!open;$('go').hidden=!done;$('wheel').classList.toggle('blind',ear&&level==='blind'&&!open);
+ $('status').textContent=done?name+(helped?'Press play to hear it, or scramble to try it yourself. ':ear?`You matched it by ear in ${checks} ${checks===1?'check':'checks'}. `:`You got there in ${turns} ${turns===1?'turn':'turns'}. `)+fact
+  :ear?(checks?`${got} of ${P.length} rings match. `+(flip?`Your ${flip.name.toLowerCase()} is a real one, but the target has it the other way round.`:'Listen to both again.'):'Hear the target, then hear yours. Turn the rings until they sound the same, then press Check.'+(level==='blind'?' The marks are only handles; they don’t show where the sounds are.':''))
+  :`${left} ${left===1?'ring':'rings'} to turn. Drag a ring round, or use its arrows.`;
+ $('steps').innerHTML=r.feet.map((f,j)=>`<li><button id="s${j}"><b>${stepWord(j)}</b><span></span></button></li>`).join('');
+ r.feet.forEach((f,j)=>$('s'+j).onclick=()=>{sel=j;showFeet()});showFeet()}
+const stepWord=j=>{const s=mod(r.feet[j][0]+(fits(P[0])?Math.round(P[0].rot):0),r.n),b=r.n/(r.sub*r.bar);return (b>1?`Bar ${Math.floor(s/(r.sub*r.bar))+1}: `:'Beat ')+word(s)};
+const swap=t=>t.replace(/Left|Right/,m=>m==='Left'?'Right':'Left');
+function pose(j){const q={L:[-1,0],R:[1,0]};const last=r.feet.length-1;
+ for(let k=0;k<=last+1+j;k++){const f=r.feet[k%(last+1)];if(r.mirror&&k===last+1){q.L=[-1,0];q.R=[1,0]}if(f[1]==='B'){q.L=[-1,0];q.R=[1,0]}else q[f[1]]=[f[2],f[3]];if(f[6])q[f[1]==='L'?'R':'L']=f[6]}return q}
+function showFeet(){const m=r.mirror&&cyc%2,q=pose(sel),f=r.feet[sel],who=m?(f[1]==='L'?'R':'L'):f[1];
+ const pos=m?{L:[-q.R[0],q.R[1]],R:[-q.L[0],q.L[1]]}:q;
+ if(!$('footL')){$('floor').innerHTML=Array.from({length:7},(_,i)=>`<line x1="-6" x2="6" y1="${i-3}" y2="${i-3}" stroke="#7d3b1a" stroke-width=".04"/>`).join('')+['L','R'].map(s=>`<g class="foot" id="foot${s}"><g transform="scale(${s==='L'?1:-1},1)"><path d="M-.1-.95C.35-1 .5-.5.42-.1.36.2.35.3.36.55.36 1-.28 1-.3.55-.3.2-.5-.05-.52-.4-.52-.7-.4-.92-.1-.95Z" stroke="#21173f" stroke-width=".07"/></g><text y=".1" text-anchor="middle" font-size=".55" font-weight="800" fill="#21173f">${s}</text></g>`).join('')}
+ ['L','R'].forEach(s=>{$('foot'+s).setAttribute('transform',`translate(${pos[s][0]*1.15},${-pos[s][1]*1.15})`);$('foot'+s).querySelector('path').setAttribute('fill',s===who||who==='B'?'#ffc633':'#fff6e0');$('foot'+s).setAttribute('opacity',f[7]&&s!==who?.4:1)});
+ r.feet.forEach((g,j)=>{$('s'+j).className=j===sel?'now':'';$('s'+j).lastChild.textContent=m?swap(g[4]):g[4]})}
+// sound
+function tone(t,f0,f1,d,g,type='sine'){const o=ctx.createOscillator(),a=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ctx.destination);o.start(t);o.stop(t+d)}
+function hiss(t,f,d,g){const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),a=ctx.createGain();s.buffer=noise;b.type='bandpass';b.frequency.value=f;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(a).connect(ctx.destination);s.start(t);s.stop(t+d)}
+const V={tick:(t,a)=>tone(t,a?1500:1000,a?1490:990,.04,a?.3:.15,'square'),flute:(t,a)=>tone(t,a?784:659,a?780:655,a?.28:.14,.22,'triangle'),low:(t,a)=>tone(t,a?95:120,50,.35,a?.8:.5),mid:(t,a)=>tone(t,a?240:340,a?190:300,a?.22:.08,.4),high:(t)=>tone(t,720,560,.07,.3,'triangle'),click:(t,a)=>tone(t,a?1900:1700,1600,.06,.3),scrape:(t,a)=>hiss(t,5200,a?.16:.05,.45),step:(t,a)=>hiss(t,500,a?.11:.06,a?1.1:.4)};
+function tick(){while(nextT<ctx.currentTime+.12){const d=60/$('bpm').value/r.sub;P.forEach(p=>{if(!p.mute)p.hits.forEach(h=>{if(mod(h[0]+rotOf(p),r.n)===next%r.n)V[p.v](nextT,h[1])})});if(click&&next%r.sub===0)V.tick(nextT,next%r.n===0);queue.push({t:nextT,s:next,d});nextT+=d;next++}}
+function toggle(want){last=want;if(timer){if(want===src)return stopAudio();src=want;return icon()}src=want;try{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(!noise){noise=ctx.createBuffer(1,ctx.sampleRate/2,ctx.sampleRate);const b=noise.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}ctx.resume()}catch(e){$('status').textContent='This browser would not start audio.';return}
+ next=0;cyc=0;nextT=ctx.currentTime+.08;queue=[];shown=null;timer=setInterval(tick,25);icon();requestAnimationFrame(frame)}
+function stopAudio(){clearInterval(timer);timer=0;queue=[];icon();$('hand')?.removeAttribute('transform')}
+function icon(){const on=w=>timer&&src===w;$('play').textContent=on('mine')?'Stop':ear?'Hear yours':'Play';$('target').textContent=on('target')?'Stop':'Hear the target';$('hubi')?.setAttribute('d',timer?'M280 280h40v40h-40z':'M286 274l42 26-42 26z')}
+function frame(){if(!timer)return;const now=ctx.currentTime;while(queue.length&&queue[0].t<=now){shown=queue.shift();const s=shown.s%r.n;cyc=Math.floor(shown.s/r.n);const j=r.feet.findIndex(f=>mod(f[0]+Math.round(P[0].rot),r.n)===s);if(j>=0){sel=j;showFeet()}}
+ if(shown)$('hand').setAttribute('transform',`rotate(${(shown.s+Math.min(1,(now-shown.t)/shown.d))*360/r.n%360} 300 300)`);requestAnimationFrame(frame)}
+// dragging
+const ang=e=>{const b=$('wheel').getBoundingClientRect();return Math.atan2(e.clientX-b.left-b.width/2,-(e.clientY-b.top-b.height/2))};
+$('wheel').addEventListener('pointerdown',e=>{const g=e.target.closest('.ring');if(!g)return;e.preventDefault();const p=P[g.dataset.i];drag={p,g,a:ang(e),from:p.rot};g.classList.add('drag');$('wheel').setPointerCapture(e.pointerId)});
+$('wheel').addEventListener('pointermove',e=>{if(!drag)return;let d=ang(e)-drag.a;d=mod(d+Math.PI,2*Math.PI)-Math.PI;drag.a+=d;drag.p.rot+=d*r.n/(2*Math.PI);drag.p.seen=false;update()});
+const drop=()=>{if(!drag)return;const{p,g,from}=drag;g.classList.remove('drag');p.rot=Math.round(p.rot);if(p.rot!==Math.round(from))turns++;drag=null;update()};
+$('wheel').addEventListener('pointerup',drop);$('wheel').addEventListener('pointercancel',drop);
+$('play').onclick=()=>toggle('mine');$('target').onclick=()=>toggle('target');$('check').onclick=check;$('mode-learn').onclick=()=>setMode(false);$('mode-ear').onclick=()=>setMode(true);['one','all','blind'].forEach(l=>$('lv-'+l).onclick=()=>{level=l;levels();scramble()});$('hints').onclick=()=>{hints=!hints;$('hints').setAttribute('aria-pressed',hints);update()};$('go').onclick=()=>$('low').querySelector('.feet').scrollIntoView({block:'start'});$('tick').onclick=()=>{click=!click;$('tick').setAttribute('aria-pressed',click)};$('mix').onclick=scramble;$('solve').onclick=()=>{P.forEach(p=>p.rot=p.goal);turns=0;checks=0;open=true;helped=true;update()};
+$('bpm').oninput=()=>$('bpmv').textContent=$('bpm').value+' beats a minute';
+$('pick').innerHTML=[['The Americas',R.filter(q=>!q.eu)],['Europe',R.filter(q=>q.eu)]].map(([t,l])=>`<div class="grp"><b>${t}</b>${l.map(q=>`<button id="r-${q.id}">${q.id}</button>`).join('')}</div>`).join('');
+ R.forEach(q=>$('r-'+q.id).onclick=()=>{load(q);history.replaceState(null,'','#'+q.id.toLowerCase())});
+// a link can name a rhythm, such as #samba; anything else opens the waltz
+const named=()=>R.find(q=>'#'+q.id.toLowerCase()===location.hash.toLowerCase());
+addEventListener('hashchange',()=>{const q=named();if(q)load(q)});
+load(named()||R.find(q=>q.id==='Waltz'));setMode(false);
+if(location.protocol.startsWith('http'))navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+</script></body></html>
