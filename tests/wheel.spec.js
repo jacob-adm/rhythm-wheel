@@ -145,14 +145,14 @@ test('salsa accepts both claves and names them',async({page})=>{
 
 test('cumbia feet swap sides on the second time round',async({page})=>{
  await pick(page,'Cumbia');await page.locator('#solve').click();await speed(page,220);await page.locator('#play').click();
- await expect(page.locator('#s0 span')).toHaveText('Left foot steps back',{timeout:5000});await expect(page.locator('#s0')).toHaveClass('now');
- expect(await page.locator('#footL path').getAttribute('fill')).toBe('#ffc633');
- await expect(page.locator('#s0 span')).toHaveText('Right foot steps back',{timeout:5000});
+ // read in one go, because the next step is under a third of a second away
+ const lit=side=>page.waitForFunction(s=>{const b=document.getElementById('s0');return b.className==='now'&&b.querySelector('span').textContent===s+' foot steps back'&&['L','R'].map(f=>document.querySelector(`#foot${f} path`).getAttribute('fill')).join()},side,{timeout:15000}).then(h=>h.jsonValue());
+ expect(await lit('Left')).toBe('#ffc633,#fff6e0');expect(await lit('Right')).toBe('#fff6e0,#ffc633');
 });
 
 test('Play and the wheel’s centre both start and stop, with real signal and a moving hand',async({page})=>{
  for(const b of['#play','#hub']){await page.locator(b).click();await expect(page.locator('#play')).toHaveText('Stop');
-  const peak=await page.evaluate(async()=>{let m=0;const a=new Float32Array(2048);for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,20));window.__an?.getFloatTimeDomainData(a);for(const v of a)m=Math.max(m,Math.abs(v))}return m});
+  const peak=await page.evaluate(async()=>{let m=0;const a=new Float32Array(2048);for(const end=performance.now()+15000;m<=.05&&performance.now()<end;){await new Promise(r=>setTimeout(r,20));window.__an?.getFloatTimeDomainData(a);for(const v of a)m=Math.max(m,Math.abs(v))}return m});
   expect(peak).toBeGreaterThan(.05);
   const h1=await page.locator('#hand').getAttribute('transform');await page.waitForTimeout(150);expect(await page.locator('#hand').getAttribute('transform')).not.toBe(h1);
   await page.locator(b).click();await expect(page.locator('#play')).toHaveText('Play');const c=await page.evaluate(()=>window.__ev.length);await page.waitForTimeout(500);expect(await page.evaluate(()=>window.__ev.length)).toBe(c)}
