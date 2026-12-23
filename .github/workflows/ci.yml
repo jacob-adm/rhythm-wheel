@@ -22,7 +22,16 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npx playwright test --project=${{ matrix.browser }}
+      # Firefox's audio clock only runs when there is a sound output, and the runner has none
+      - name: Add a virtual sound output
+        if: matrix.browser == 'firefox'
+        run: |
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=silent
+          pactl set-default-sink silent
+          pactl info
+      - run: npx playwright test --project=${{ matrix.browser }} --max-failures=10
   deploy:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
