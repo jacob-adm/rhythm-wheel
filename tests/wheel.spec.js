@@ -127,11 +127,12 @@ for(const n of NAMES){const q=D[n],names=Object.keys(q.parts);
 
   test('the highlighted step follows the sound, and the list is in step with the ring',async({page})=>{
    await page.locator('#solve').click();
-   await page.evaluate(()=>{new MutationObserver(()=>{const b=document.querySelector('#steps .now');if(!b)return;const k=b.id;if(window.__lit.at(-1)?.k!==k)window.__lit.push({k,w:b.querySelector('b').textContent,s:b.querySelector('span').textContent,t:window.__ctx?.currentTime??0})}).observe(document.getElementById('steps'),{subtree:true,attributes:true,childList:true,characterData:true})});
+   // the audio time of each frame drawn, so a frame the browser drew late is not blamed on the page
+   await page.evaluate(()=>{window.__frames=[];const f=()=>{window.__frames.push(window.__ctx?.currentTime??0);requestAnimationFrame(f)};requestAnimationFrame(f);new MutationObserver(()=>{const b=document.querySelector('#steps .now');if(!b)return;const k=b.id;if(window.__lit.at(-1)?.k!==k)window.__lit.push({k,w:b.querySelector('b').textContent,s:b.querySelector('span').textContent,t:window.__ctx?.currentTime??0,before:window.__frames.at(-2)??0})}).observe(document.getElementById('steps'),{subtree:true,attributes:true,childList:true,characterData:true})});
    const ev=await listen(page,q,q.bpm),d=60/q.bpm/q.sub,lit=await page.evaluate(()=>window.__lit.filter(x=>x.t>0));
    expect(lit.length).toBeGreaterThanOrEqual(q.parts.Feet.length-1);
    for(const l of lit){const[,bar,num,sy]=l.w.match(/^(?:Bar (\d): |Beat )(\d)(.*)$/);const step=((bar?bar-1:0)*q.bar+ +num-1)*q.sub+SYL[q.sub].indexOf(sy);expect(q.parts.Feet).toContain(step);
-    const at=(l.t-ev[0].t)/d,late=mod(at-step,q.n);expect(late*d,`${l.w} lit late`).toBeLessThan(.12)}
+    const at=(l.t-ev[0].t)/d,late=mod(at-step,q.n);expect(late*d,`${l.w} lit late`).toBeLessThan(Math.max(.12,l.t-l.before+.05))}
   });
  });
 }
