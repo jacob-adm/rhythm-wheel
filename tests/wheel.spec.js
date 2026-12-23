@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./silent');
 const path=require('path');
 const URL='file://'+path.resolve(process.env.PAGE||path.join(__dirname,'../site/index.html'));
 // Written out by hand, separately from the page's own data: the steps each part lands on when solved.
@@ -156,6 +156,13 @@ test('Play and the wheel’s centre both start and stop, with real signal and a 
   expect(peak).toBeGreaterThan(.05);
   const h1=await page.locator('#hand').getAttribute('transform');await page.waitForTimeout(150);expect(await page.locator('#hand').getAttribute('transform')).not.toBe(h1);
   await page.locator(b).click();await expect(page.locator('#play')).toHaveText('Play');const c=await page.evaluate(()=>window.__ev.length);await page.waitForTimeout(500);expect(await page.evaluate(()=>window.__ev.length)).toBe(c)}
+});
+
+test('the tests send silence to the speakers while the page is playing',async({page})=>{
+ await page.locator('#play').click();
+ const m=await page.evaluate(async()=>{const peak=(n,m)=>{const a=new Float32Array(2048);n?.getFloatTimeDomainData(a);return a.reduce((x,v)=>Math.max(x,Math.abs(v)),m)};let made=0,sent=0;
+  for(const end=performance.now()+15000;made<=.05&&performance.now()<end;){await new Promise(r=>setTimeout(r,20));made=peak(window.__an,made);sent=peak(window.__speakers,sent)}return{made,sent,tapped:!!window.__speakers}});
+ expect(m.made).toBeGreaterThan(.05);expect(m.tapped).toBe(true);expect(m.sent).toBe(0);
 });
 
 test('the speed slider changes the beat while playing, by mouse value and by keyboard',async({page})=>{

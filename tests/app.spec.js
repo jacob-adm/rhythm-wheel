@@ -1,5 +1,5 @@
 // The page as an installed app: links to a rhythm, its own files only, and opening with no network.
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./silent');
 const http=require('http'),fs=require('fs'),path=require('path');
 const SITE=path.join(__dirname,'..','site');
 const TYPES={'.html':'text/html','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
