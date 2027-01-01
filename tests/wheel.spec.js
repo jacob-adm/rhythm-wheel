@@ -1,4 +1,4 @@
-const {test,expect}=require('./silent');
+const {test,expect,needsSoundOutput}=require('./silent');
 const path=require('path');
 const URL='file://'+path.resolve(process.env.PAGE||path.join(__dirname,'../site/index.html'));
 // Written out by hand, separately from the page's own data: the steps each part lands on when solved.
@@ -99,7 +99,7 @@ for(const n of NAMES){const q=D[n],names=Object.keys(q.parts);
    await expect(page.locator('#status')).toContainText(names.length+' rings to turn');
   });
 
-  test('Play sounds each part on its own steps, and each Mute silences only its part',async({page})=>{
+  test('Play sounds each part on its own steps, and each Mute silences only its part',async({page})=>{needsSoundOutput();
    await page.locator('#solve').click();await speed(page,220);
    const want=Object.fromEntries(names.map(p=>[VOICE[p],q.parts[p]]));expect(Object.keys(want).length).toBe(names.length);
    let ev=await listen(page,q,220);expect(heard(ev,ev[0].t,q,220)).toEqual(want);
@@ -125,7 +125,7 @@ for(const n of NAMES){const q=D[n],names=Object.keys(q.parts);
     for(const s of'LR'){expect(Math.abs(f[s].x)).toBeLessThan(5.5);expect(Math.abs(f[s].y)).toBeLessThan(2.7)}}
   });
 
-  test('the highlighted step follows the sound, and the list is in step with the ring',async({page})=>{
+  test('the highlighted step follows the sound, and the list is in step with the ring',async({page})=>{needsSoundOutput();
    await page.locator('#solve').click();
    // the audio time of each frame drawn, so a frame the browser drew late is not blamed on the page
    await page.evaluate(()=>{window.__frames=[];const f=()=>{window.__frames.push(window.__ctx?.currentTime??0);requestAnimationFrame(f)};requestAnimationFrame(f);new MutationObserver(()=>{const b=document.querySelector('#steps .now');if(!b)return;const k=b.id;if(window.__lit.at(-1)?.k!==k)window.__lit.push({k,w:b.querySelector('b').textContent,s:b.querySelector('span').textContent,t:window.__ctx?.currentTime??0,before:window.__frames.at(-2)??0})}).observe(document.getElementById('steps'),{subtree:true,attributes:true,childList:true,characterData:true})});
@@ -143,14 +143,14 @@ test('salsa accepts both claves and names them',async({page})=>{
  await expect(page.locator('#w1')).toContainText('3-2 son clave');await expect(page.locator('#k1')).toHaveText('in place');expect(await snapped(page,1,16)).toEqual([0,3,6,10,12]);
 });
 
-test('cumbia feet swap sides on the second time round',async({page})=>{
+test('cumbia feet swap sides on the second time round',async({page})=>{needsSoundOutput();
  await pick(page,'Cumbia');await page.locator('#solve').click();await speed(page,220);await page.locator('#play').click();
  // read in one go, because the next step is under a third of a second away
  const lit=side=>page.waitForFunction(s=>{const b=document.getElementById('s0');return b.className==='now'&&b.querySelector('span').textContent===s+' foot steps back'&&['L','R'].map(f=>document.querySelector(`#foot${f} path`).getAttribute('fill')).join()},side,{timeout:15000}).then(h=>h.jsonValue());
  expect(await lit('Left')).toBe('#ffc633,#fff6e0');expect(await lit('Right')).toBe('#fff6e0,#ffc633');
 });
 
-test('Play and the wheel’s centre both start and stop, with real signal and a moving hand',async({page})=>{
+test('Play and the wheel’s centre both start and stop, with real signal and a moving hand',async({page})=>{needsSoundOutput();
  for(const b of['#play','#hub']){await page.locator(b).click();await expect(page.locator('#play')).toHaveText('Stop');
   const peak=await page.evaluate(async()=>{let m=0;const a=new Float32Array(2048);for(const end=performance.now()+15000;m<=.05&&performance.now()<end;){await new Promise(r=>setTimeout(r,20));window.__an?.getFloatTimeDomainData(a);for(const v of a)m=Math.max(m,Math.abs(v))}return m});
   expect(peak).toBeGreaterThan(.05);
@@ -158,21 +158,21 @@ test('Play and the wheel’s centre both start and stop, with real signal and a 
   await page.locator(b).click();await expect(page.locator('#play')).toHaveText('Play');const c=await page.evaluate(()=>window.__ev.length);await page.waitForTimeout(500);expect(await page.evaluate(()=>window.__ev.length)).toBe(c)}
 });
 
-test('the tests send silence to the speakers while the page is playing',async({page})=>{
+test('the tests send silence to the speakers while the page is playing',async({page})=>{needsSoundOutput();
  await page.locator('#play').click();
  const m=await page.evaluate(async()=>{const peak=(n,m)=>{const a=new Float32Array(2048);n?.getFloatTimeDomainData(a);return a.reduce((x,v)=>Math.max(x,Math.abs(v)),m)};let made=0,sent=0;
   for(const end=performance.now()+15000;made<=.05&&performance.now()<end;){await new Promise(r=>setTimeout(r,20));made=peak(window.__an,made);sent=peak(window.__speakers,sent)}return{made,sent,tapped:!!window.__speakers}});
  expect(m.made).toBeGreaterThan(.05);expect(m.tapped).toBe(true);expect(m.sent).toBe(0);
 });
 
-test('the speed slider changes the beat while playing, by mouse value and by keyboard',async({page})=>{
+test('the speed slider changes the beat while playing, by mouse value and by keyboard',async({page})=>{needsSoundOutput();
  await pick(page,'Milonga');await page.locator('#solve').click();await page.locator('#m0').click();await page.locator('#play').click();
  const gap=async()=>{await page.waitForTimeout(400);await page.evaluate(()=>window.__ev.length=0);await page.waitForFunction(()=>window.__ev.length>=9,null,{timeout:20000});return page.evaluate(()=>window.__ev[8].t-window.__ev[0].t)};
  for(const v of[60,120,220]){await speed(page,v);await expect(page.locator('#bpmv')).toHaveText(v+' beats a minute');expect(await gap()).toBeCloseTo(4*60/v,2)}
  await page.locator('#bpm').focus();await page.keyboard.press('ArrowLeft');await expect(page.locator('#bpmv')).toHaveText('219 beats a minute');
 });
 
-test('turning a ring while playing changes what is heard',async({page})=>{
+test('turning a ring while playing changes what is heard',async({page})=>{needsSoundOutput();
  await pick(page,'Milonga');await page.locator('#solve').click();await page.locator('#f1').click();await speed(page,220);
  const ev=await listen(page,D.Milonga,220);expect(heard(ev,ev[0].t,D.Milonga,220)).toEqual({step:[0,4],low:[1,4,5,7]});
  await page.locator('#play').click();await page.locator('#b1').click();await page.waitForTimeout(300);await page.evaluate(()=>window.__ev.length=0);await page.waitForTimeout(2500);
@@ -233,7 +233,7 @@ test.describe('by ear',()=>{
  const off=async(page,n,q=D[n])=>{const o=[],rs=await page.evaluate(()=>[...document.querySelectorAll('.turn')].map(g=>[...g.querySelectorAll('circle')].map(c=>+c.getAttribute('r'))));for(const[i,p]of Object.keys(q.parts).entries()){const big=BIG[n]?.[p],pos=await snapped(page,i,q.n),loud=big&&sorted((await dots(page,i,q.n)).map(x=>Math.round(x)%q.n).filter((_,k)=>rs[i][k]>15));if(String(pos)!==String(q.parts[p])||(big&&String(loud)!==String(big)))o.push(i)}return o};
  const run=async(page,btn,n)=>{const q=D[n];await speed(page,220);await page.evaluate(()=>window.__ev.length=0);await page.locator(btn).click();const d=60/220/q.sub;
   await page.waitForFunction(([s])=>window.__ev.length&&window.__ctx.currentTime>window.__ev[0].t+s,[d*(q.n+2)]);await page.locator(btn).click();const ev=await page.evaluate(()=>window.__ev.slice());return heard(ev,ev[0].t,q,220)};
- for(const n of NAMES)test(n+': target plays the real rhythm, yours plays your rings, and it can be won',async({page})=>{
+ for(const n of NAMES)test(n+': target plays the real rhythm, yours plays your rings, and it can be won',async({page})=>{needsSoundOutput();
   await pick(page,n);await page.locator('#mode-ear').click();await page.locator('#lv-all').click();const q={...D[n],parts:{...D[n].parts}},names=Object.keys(q.parts);
   const beats=ALL(q.n/q.sub).map(b=>b*q.sub);
   const target=await run(page,'#target',n);
@@ -281,7 +281,7 @@ test.describe('by ear',()=>{
   await page.locator('#solve').click();await expect(page.locator('#low')).toBeVisible();
   await page.locator('#mode-learn').click();await expect(page.locator('#target')).toBeHidden();await expect(page.locator('#check')).toBeHidden();await expect(page.locator('#play')).toHaveText('Play');
  });
- test('Beat click adds and removes the click',async({page})=>{
+ test('Beat click adds and removes the click',async({page})=>{needsSoundOutput();
   await pick(page,'Waltz');await page.locator('#solve').click();expect((await run(page,'#play','Waltz')).tick).toBeUndefined();
   await page.locator('#tick').click();await expect(page.locator('#tick')).toHaveAttribute('aria-pressed','true');expect((await run(page,'#play','Waltz')).tick).toEqual([0,2,4,6,8,10]);
   await page.locator('#tick').click();expect((await run(page,'#play','Waltz')).tick).toBeUndefined();

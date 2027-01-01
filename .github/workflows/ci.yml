@@ -69,6 +69,9 @@ jobs:
           pactl load-module module-null-sink sink_name=silent
           pactl set-default-sink silent
       - run: npx playwright test --project=${{ matrix.browser }} --max-failures=10
+        env:
+          # The Windows runners have no sound output and there is none to add without a third-party driver
+          NO_SOUND_OUTPUT: ${{ runner.os == 'Windows' && matrix.browser == 'firefox' && '1' || '' }}
   deploy:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

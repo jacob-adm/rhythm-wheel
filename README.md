@@ -38,7 +38,7 @@ It has no account and no tracking. The sounds are made in the browser and the fo
 - The sounds are synthesized and only suggest the real instruments.
 - The browser needs to support the CSS `light-dark()` function, which means Chrome 123, Firefox 120, Safari 17.5 or later.
 - It has been tried by hand on one phone. The automated tests use phone-sized windows, not real phones.
-- The tests run in Chrome and Firefox on Windows, macOS and Linux, and in Edge on Windows. Safari itself is not tested. Its engine, WebKit, is tested on macOS and Linux. On ARM64 Linux, Chromium stands in for Chrome.
+- The tests run in Chrome and Firefox on Windows, macOS and Linux, and in Edge on Windows. In Firefox on Windows, the 39 tests that need a sound output are skipped. Safari itself is not tested. Its engine, WebKit, is tested on macOS and Linux. On ARM64 Linux, Chromium stands in for Chrome.
 
 ## Development
 
