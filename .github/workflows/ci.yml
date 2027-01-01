@@ -32,6 +32,43 @@ jobs:
           pactl set-default-sink silent
           pactl info
       - run: npx playwright test --project=${{ matrix.browser }} --max-failures=10
+  # Not required for publishing: a Mac runner can wait for hours
+  systems:
+    name: ${{ matrix.browser }} on ${{ matrix.system }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {system: Windows, os: windows-2025, browser: chrome}
+          - {system: Windows, os: windows-2025, browser: edge}
+          - {system: Windows, os: windows-2025, browser: firefox}
+          - {system: macOS, os: macos-26, browser: chrome}
+          - {system: macOS, os: macos-26, browser: firefox}
+          - {system: macOS, os: macos-26, browser: webkit}
+          - {system: ARM64 Linux, os: ubuntu-24.04-arm, browser: chromium}
+          - {system: ARM64 Linux, os: ubuntu-24.04-arm, browser: firefox}
+          - {system: ARM64 Linux, os: ubuntu-24.04-arm, browser: webkit}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      # Chrome and Edge are on the Windows and macOS runners already
+      - if: matrix.browser != 'chrome' && matrix.browser != 'edge'
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Add a virtual sound output
+        if: runner.os == 'Linux' && matrix.browser == 'firefox'
+        run: |
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=silent
+          pactl set-default-sink silent
+      - run: npx playwright test --project=${{ matrix.browser }} --max-failures=10
   deploy:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
