@@ -12,3 +12,6 @@ exports.test=base.extend({context:async({context},use)=>{
    connect.call(this,mute,...rest);return to};
  });
  await use(context)}});
+// Firefox's audio clock stands still on a computer without a sound output, such as GitHub's Windows
+// runners. NO_SOUND_OUTPUT=1 skips the tests that wait for that clock.
+exports.needsSoundOutput=()=>base.skip(process.env.NO_SOUND_OUTPUT==='1','this computer has no sound output, and Firefox does not play without one');

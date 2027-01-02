@@ -8,7 +8,8 @@ npx playwright install firefox webkit
 npm test
 ```
 
-The tests also need Google Chrome installed. They run in Chrome, Firefox and WebKit, and compare
+The tests also need Google Chrome installed. On ARM64 Linux, add `chromium` to the
+second command instead. They run in Chrome, Firefox and WebKit, and in Edge on Windows, and compare
 what is drawn, written and played with a table of patterns kept separately from the page. They also
 check the links, opening without a network, and that every rhythm is listed in `SOURCES.md`.
 
@@ -28,6 +29,7 @@ Changes reach `main` only through pull requests.
 1. Fork the repository and create a branch.
 2. Make the change with a test that fails without it, then run `npm test`.
 3. Open a pull request against `main`. CI runs the tests on Linux in all three browsers, and they
-   must pass before merging. Pull requests are merged with a merge commit.
+   must pass before merging. It also runs them on Windows, macOS and ARM64 Linux. Pull requests
+   are merged with a merge commit.
 
 Keep the page free of frameworks, build steps and requests to other sites.

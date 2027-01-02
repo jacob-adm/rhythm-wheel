@@ -1,0 +1,3 @@
+# The tests compare text line by line, so every system gets the same line endings
+* text=auto eol=lf
+site/fonts/*.txt -text
